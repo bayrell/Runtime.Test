@@ -1,0 +1,20 @@
+{
+    "name": "Runtime.Test",
+    "assets": [
+        "Serialize/Basic.bay",
+        "Serialize/Data/Contact.bay",
+        "Serialize/Data/ContactEmail.bay",
+        "Serialize/Data/ContactPhone.bay",
+        "Serialize/Data/User.bay",
+        "ModuleDescription.bay"
+    ],
+    "groups": [
+        "test"
+    ],
+    "src": "./bay",
+    "dest": {
+        "php": "./php",
+        "es6": "./es6",
+        "nodejs": "./nodejs"
+    }
+}
