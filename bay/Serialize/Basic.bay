@@ -21,16 +21,12 @@ namespace Runtime.Test.Serialize;
 use Runtime.Serializer;
 use Runtime.Serializer.BaseType;
 use Runtime.Serializer.IntegerType;
-use Runtime.Serializer.StringType;
 use Runtime.Serializer.MapType;
+use Runtime.Serializer.StringType;
 use Runtime.Serializer.TypeError;
 use Runtime.Serializer.VectorType;
-use Runtime.Exceptions.AssertException;
 use Runtime.Unit.AssertHelper;
 use Runtime.Unit.Test;
-use Runtime.Test.Serialize.Data.Contact;
-use Runtime.Test.Serialize.Data.ContactEmail;
-use Runtime.Test.Serialize.Data.User;
 
 
 class Basic
@@ -42,8 +38,8 @@ class Basic
 		string correct_value = "User";
 		
 		Vector errors = [];
-		BaseType schema = new StringType();
-		string new_value = schema.filter(api_value, errors);
+		BaseType rule = new StringType();
+		string new_value = rule.filter(api_value, errors);
 		
 		errors = TypeError::getMessages(errors);
 		AssertHelper::equalValue(errors.count(), 0, rs::join(", ", errors));
@@ -58,8 +54,8 @@ class Basic
 		string correct_value = "1";
 		
 		Vector errors = [];
-		BaseType schema = new StringType();
-		string new_value = schema.filter(api_value, errors);
+		BaseType rule = new StringType();
+		string new_value = rule.filter(api_value, errors);
 		
 		errors = TypeError::getMessages(errors);
 		AssertHelper::equalValue(errors.count(), 0, rs::join(", ", errors));
@@ -74,8 +70,8 @@ class Basic
 		string correct_value = "";
 		
 		Vector errors = [];
-		BaseType schema = new StringType({"convert": false});
-		string new_value = schema.filter(api_value, errors);
+		BaseType rule = new StringType({"convert": false});
+		string new_value = rule.filter(api_value, errors);
 		
 		AssertHelper::equalValue(errors.count(), 1, "Should be errors");
 		AssertHelper::equalValue(correct_value, new_value);
@@ -89,8 +85,8 @@ class Basic
 		int correct_value = 1;
 		
 		Vector errors = [];
-		BaseType schema = new IntegerType();
-		string new_value = schema.filter(api_value, errors);
+		BaseType rule = new IntegerType();
+		string new_value = rule.filter(api_value, errors);
 		
 		errors = TypeError::getMessages(errors);
 		AssertHelper::equalValue(errors.count(), 0, rs::join(", ", errors));
@@ -105,8 +101,8 @@ class Basic
 		int correct_value = 1;
 		
 		Vector errors = [];
-		BaseType schema = new IntegerType();
-		string new_value = schema.filter(api_value, errors);
+		BaseType rule = new IntegerType();
+		string new_value = rule.filter(api_value, errors);
 		
 		errors = TypeError::getMessages(errors);
 		AssertHelper::equalValue(errors.count(), 0, rs::join(", ", errors));
@@ -121,8 +117,8 @@ class Basic
 		int correct_value = 1;
 		
 		Vector errors = [];
-		BaseType schema = new IntegerType();
-		string new_value = schema.filter(api_value, errors);
+		BaseType rule = new IntegerType();
+		string new_value = rule.filter(api_value, errors);
 		
 		AssertHelper::equalValue(errors.count(), 1, "Should be errors");
 	}
@@ -138,9 +134,9 @@ class Basic
 			"name": "User"
 		};
 		
-		BaseType schema = new MapType(new StringType());
+		BaseType rule = new MapType(new StringType());
 		Vector errors = [];
-		string new_value = schema.filter(api_value, errors);
+		Map new_value = rule.filter(api_value, errors);
 		
 		errors = TypeError::getMessages(errors);
 		AssertHelper::equalValue(errors.count(), 0, rs::join(", ", errors));
@@ -159,8 +155,8 @@ class Basic
 		};
 		
 		Vector errors = [];
-		BaseType schema = new MapType(new StringType());
-		string new_value = schema.filter(api_value, errors);
+		BaseType rule = new MapType(new StringType());
+		Map new_value = rule.filter(api_value, errors);
 		
 		errors = TypeError::getMessages(errors);
 		AssertHelper::equalValue(errors.count(), 0, rs::join(", ", errors));
@@ -180,12 +176,12 @@ class Basic
 			"fruits": ["apple", "banana", "cherry", "grape", "orange", "watermelon"],
 		};
 		
-		BaseType schema = new MapType{
+		BaseType rule = new MapType{
 			"name": new StringType(),
 			"fruits": new VectorType(new StringType()),
 		};
 		Vector errors = [];
-		string new_value = schema.filter(api_value, errors);
+		Map new_value = rule.filter(api_value, errors);
 		
 		errors = TypeError::getMessages(errors);
 		AssertHelper::equalValue(errors.count(), 0, rs::join(", ", errors));
@@ -200,8 +196,8 @@ class Basic
 		Vector correct_value = ["a", "b", "c"];
 		
 		Vector errors = [];
-		BaseType schema = new VectorType(new StringType());
-		string new_value = schema.filter(api_value, errors);
+		BaseType rule = new VectorType(new StringType());
+		string new_value = rule.filter(api_value, errors);
 		
 		errors = TypeError::getMessages(errors);
 		AssertHelper::equalValue(errors.count(), 0, rs::join(", ", errors));
@@ -216,149 +212,11 @@ class Basic
 		Vector correct_value = ["1"];
 		
 		Vector errors = [];
-		BaseType schema = new VectorType(new StringType());
-		string new_value = schema.filter(api_value, errors);
+		BaseType rule = new VectorType(new StringType());
+		string new_value = rule.filter(api_value, errors);
 		
 		errors = TypeError::getMessages(errors);
 		AssertHelper::equalValue(errors.count(), 0, rs::join(", ", errors));
 		AssertHelper::equalValue(correct_value, new_value);
-	}
-	
-	
-	@Test{}
-	void assignObject1()
-	{
-		Map data = {
-			"name": "User"
-		};
-		
-		User user = new User();
-		Serializer serializer = rtl::assign(user, data);
-		
-		Vector errors = TypeError::getMessages(serializer.getErrors());
-		AssertHelper::equalValue(errors.count(), 0, rs::join(", ", errors));
-		AssertHelper::equalType(user.name, "string");
-		AssertHelper::equalValue(user.name, "User");
-	}
-	
-	
-	@Test{}
-	void assignObject2()
-	{
-		Map data = {
-			"name": []
-		};
-		
-		User user = new User();
-		Serializer serializer = rtl::assign(user, data);
-		
-		Vector errors = serializer.getErrors();
-		AssertHelper::equalValue(errors.count(), 1, "Should be errors");
-	}
-	
-	
-	@Test{}
-	void assignObject3()
-	{
-		Map data = {
-			"name": "User",
-			"roles": [
-				"admin",
-				"user",
-			],
-		};
-		
-		User user = new User();
-		Serializer serializer = rtl::assign(user, data);
-		
-		Vector errors = TypeError::getMessages(serializer.getErrors());
-		AssertHelper::equalValue(errors.count(), 0, rs::join(", ", errors));
-		
-		AssertHelper::equalType(user.name, "string");
-		AssertHelper::equalValue(user.name, "User");
-		
-		AssertHelper::equalType(user.roles, "vector");
-		AssertHelper::equalValue(user.roles, ["admin", "user"]);
-	}
-	
-	
-	@Test{}
-	void assignObject4()
-	{
-		Map data = {
-			"name": "User",
-			"contact": {
-				"kind": "email",
-				"email": "info@example.com",
-			},
-		};
-		
-		User user = new User();
-		Serializer serializer = rtl::assign(user, data);
-		
-		Vector errors = TypeError::getMessages(serializer.getErrors());
-		AssertHelper::equalValue(errors.count(), 0, rs::join(", ", errors));
-		
-		AssertHelper::equalType(user.name, "string");
-		AssertHelper::equalValue(user.name, "User");
-		
-		Contact contact = user.contact;
-		AssertHelper::equalType(contact, "object");
-		AssertHelper::equalValue(contact::getClassName(), classof ContactEmail);
-		AssertHelper::equalValue(contact.email, "info@example.com");
-	}
-	
-	
-	@Test{}
-	void assignObject5()
-	{
-		Map data = {
-			"name": "User",
-			"contact": {},
-		};
-		
-		User user = new User();
-		Serializer serializer = rtl::assign(user, data);
-		
-		Vector errors = TypeError::getMessages(serializer.getErrors());
-		AssertHelper::equalValue(errors.count(), 1, "Should be errors");
-		
-		AssertHelper::equalType(user.name, "string");
-		AssertHelper::equalValue(user.name, "User");
-		AssertHelper::equalValue(user.contact, null);
-	}
-	
-	
-	@Test{}
-	void serializeObject1()
-	{
-		User user = new User();
-		user.name = "User";
-		
-		Map api_value = rtl::serialize(user);
-		Map correct_value = {
-			"name": "User",
-			"roles": [],
-			"contact": null,
-		};
-		
-		AssertHelper::equalValue(api_value, correct_value);
-	}
-	
-	
-	@Test{}
-	void serializeObject2()
-	{
-		User user = new User();
-		user.name = [];
-		
-		Map api_value = rtl::serialize(user);
-		Map correct_value = {
-			"name": "",
-			"roles": [],
-			"contact": null,
-		};
-		
-		AssertHelper::equalValue(api_value, correct_value);
 	}
 }

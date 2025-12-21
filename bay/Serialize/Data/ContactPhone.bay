@@ -21,7 +21,7 @@ namespace Runtime.Test.Serialize.Data;
 use Runtime.BaseObject;
 use Runtime.SerializeInterface;
 use Runtime.Serializer.ConstantType;
-use Runtime.Serializer.Serializer;
+use Runtime.Serializer.ObjectType;
 use Runtime.Serializer.StringType;
 use Runtime.Test.Serialize.Data.Contact;
 
@@ -35,10 +35,18 @@ class ContactPhone extends BaseObject implements Contact, SerializeInterface
 	/**
 	 * Serialize object
 	 */
-	void serialize(Serializer serializer)
+	static void serialize(ObjectType rules)
 	{
-		parent(serializer);
-		serializer.addType("kind", new ConstantType("phone"));
-		serializer.addType("phone", new StringType());
+		parent(rules);
+		rules.addType("kind", new ConstantType("phone"));
+		rules.addType("phone", new StringType());
+	}
+	
+	
+	/**
+	 * Assign rules
+	 */
+	void assignRules(ObjectType rules)
+	{
 	}
 }

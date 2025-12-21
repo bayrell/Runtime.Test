@@ -53,5 +53,6 @@ class ModuleDescription
      */
     pure Vector<Entity> entities() => [
 		new UnitTest("Runtime.Test.Serialize.Basic"),
+		new UnitTest("Runtime.Test.Serialize.Object"),
     ];
 }

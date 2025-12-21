@@ -39,20 +39,28 @@ class User extends BaseObject implements SerializeInterface
 	/**
 	 * Serialize object
 	 */
-	void serialize(Serializer serialize)
+	static void serialize(ObjectType rule)
 	{
-		parent(serialize);
-		serialize.addType("name", new StringType());
-		serialize.addType("roles", new VectorType(new StringType()));
-		serialize.addType("contact", new ObjectType({
-			"create": Contact (Map data)
-			{
-				string kind = data.get("kind");
-				if (kind == "email") return new ContactEmail();
-				if (kind == "phone") return new ContactPhone();
-				return null;
-			},
+		parent(rule);
+		rule.addType("name", new StringType());
+		rule.addType("roles", new VectorType(new StringType()));
+		rule.addType("contact", new ObjectType({
 			"implements": classof Contact,
+			"rules": void (ObjectType rules, Map data)
+			{
+				if (not data) return;
+				string kind = data.get("kind");
+				if (kind == "email") ContactEmail::serialize(rules);
+				if (kind == "phone") ContactPhone::serialize(rules);
+			},
 		}));
+	}
+	
+	
+	/**
+	 * Assign rules
+	 */
+	void assignRules(ObjectType rule)
+	{
 	}
 }
