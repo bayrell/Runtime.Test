@@ -262,7 +262,7 @@ class Object
 		AssertHelper::equalValue(table.component, "App.Table");
 		AssertHelper::equalClass(table.items, classof Vector);
 		AssertHelper::equalValue(table.items.count(), 1, "Error table count items");
-		AssertHelper::equalValue(table.layout, layout);
+		AssertHelper::equalValue(table.layout, layout, "Layout not found");
 		
 		Map user = table.items.get(0);
 		AssertHelper::equalClass(user, classof Map);
@@ -295,7 +295,7 @@ class Object
 		AssertHelper::equalClass(model, classof PageModel);
 		AssertHelper::equalClass(model.user, classof User);
 		AssertHelper::equalValue(model.user.name, "User");
-		AssertHelper::equalValue(model.layout, layout);
+		AssertHelper::equalValue(model.layout, layout, "Layout not found");
 	}
 	
 	
